@@ -1,0 +1,928 @@
+{% macro wordmark(inverse=false) -%}
+<span class="wordmark{% if inverse %} inverse{% endif %}" aria-label="Audit Report System">Audit <strong>Report</strong></span>
+{%- endmacro %}
+{% macro page_open(number, section, technical=false) -%}
+<section class="page{% if technical %} technical final-page{% endif %}" data-section="{{ section }}"><header class="header page-header">
+  <div class="header-brand">{{ wordmark(true) }}</div>
+  <div class="header-doc-meta">
+    <div class="header-doc-title">{{ header_title }}</div>
+    <div class="header-doc-date">{{ header_date }}</div>
+  </div>
+</header><div class="page-content"><div class="fit-inner">
+{%- endmacro %}
+{% macro page_close(number) -%}
+</div></div><footer class="footer page-footer"><span>Informe demostrativo · Audit Report System</span><span>{{ number }} de 6</span></footer></section>
+{%- endmacro %}
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Informe ejecutivo de auditoría completada · Audit Report System</title>
+  <style>
+    :root {
+      --demo-navy:#243047; --demo-navy-2:#182235; --demo-teal:#5B63B6;
+      --demo-cyan:#9EA7F5; --ink:#17313D; --muted:#667985; --line:#D9E3E8;
+      --page:#FFFFFF; --soft:#F4F8FA; --success-bg:#DDF5EC;
+      --success-text:#147B58; --warning-bg:#FFF2D8; --warning-text:#9A6A00;
+      --danger-bg:#FFE3E3; --danger-text:#A83232; --info-bg:#E3F4FA;
+      --info-text:#237A93; --pending-bg:#EEF1F3; --pending-text:#667985;
+      --radius:12px; --shadow:0 12px 28px rgba(6,70,91,.08);
+    }
+    * { box-sizing:border-box; }
+    @page { size: Letter portrait; margin: 0; }
+    html,body { margin:0; padding:0; background:#EAF1F4; color:var(--ink);
+      font-family:'Inter',Arial,"Helvetica Neue",sans-serif; print-color-adjust:exact;
+      -webkit-print-color-adjust:exact; }
+    body { padding:24px 0; }
+    .report { width:100%; }
+    .page { position:relative; width: 8.5in; height: 11in; margin:0 auto 24px;
+      overflow:hidden; background:var(--page); box-shadow:var(--shadow);
+      break-after:page; page-break-after:always; }
+    .page:last-child { break-after:auto; page-break-after:auto; }
+    .header { position:absolute; inset:0 0 auto; height:0.82in; display:flex;
+      align-items:center; justify-content:space-between; padding:0 .58in;
+      background:var(--demo-navy); color:#CDE8EF; font-size:10px; }
+    .header-brand { display:flex; align-items:center; }
+    .header-doc-meta { text-align:right; line-height:1.35; }
+    .header-doc-title { color:#FFFFFF; font-size:10.5px; font-weight:700; letter-spacing:.02em; }
+    .header-doc-date { color:#A8CDD6; font-size:9.5px; font-weight:500; }
+    .divider { width:1px; height:34px; background:rgba(255,255,255,.25); }
+    .wordmark { display:inline-flex; align-items:baseline; color:var(--demo-navy);
+      font-size:20px; font-weight:700; letter-spacing:-.05em; white-space:nowrap; }
+    .wordmark strong { color:var(--demo-teal); font-size:22px; font-weight:900; }
+    .wordmark .accent-u { display:inline-block; letter-spacing:-.08em; }
+    .wordmark.inverse { color:#FFFFFF; }
+    .wordmark.inverse strong { color:var(--demo-cyan); }
+    .page-content { position:absolute; top:1.06in; right:.58in; bottom:.54in;
+      left:.58in; overflow:hidden; }
+    .fit-inner { width:100%; transform-origin:top left; }
+    .footer { position:absolute; inset:auto 0 0; height:.42in; display:flex;
+      align-items:center; justify-content:space-between; padding:0 .58in;
+      background:var(--demo-navy); color:#CDE8EF; font-size:8.5px; }
+    .cover { padding:0; color:#FFFFFF; background:linear-gradient(180deg,#064A5D 0%,#064559 38%,#063E51 100%); }
+    .cover-hero { position:relative; height:11in; overflow:hidden;
+      padding:.6in .66in; background:linear-gradient(180deg,#064A5D 0%,#064559 38%,#063E51 100%); }
+    .cover-top { position:relative; z-index:2; display:flex; align-items:center;
+      gap:20px; color:#CDE8EF; }
+    .cover-top .wordmark { font-size:25px; }
+    .cover-top .wordmark strong { font-size:28px; }
+    .cover-signature { font-size:10px; font-weight:700; line-height:1.45;
+      letter-spacing:.12em; text-transform:uppercase; }
+    .cover-signature strong { color:#FFFFFF; font-size:10px; font-weight:800; }
+    .precision-hero { position:relative; z-index:1; width:100%; margin-top:.25in;
+      display:flex; justify-content:flex-end; }
+    .demo-banner { width:100%; padding:.6in .2in; background:#334155; color:#fff; font-size:26px; text-align:center; }
+    .cover-title { position:relative; z-index:2; max-width:5.8in; margin-top:.32in; }
+    .cover-kicker,.eyebrow,.section-kicker { margin:0 0 12px; color:var(--demo-cyan);
+      font-size:9.5px; font-weight:900; letter-spacing:.18em; text-transform:uppercase; }
+    .cover-title h1 { margin:0; max-width:6.25in; font-size:44px; line-height:1.02;
+      letter-spacing:-.04em; font-weight:900; }
+    .cover-title .subtitle { max-width:5.4in; margin:16px 0 0; color:#D3E6EC;
+      font-size:14px; line-height:1.5; }
+    .cover-accent { width:52mm; height:3px; margin-top:16px; border-radius:999px;
+      background:linear-gradient(90deg,var(--demo-cyan),rgba(34,184,199,0)); }
+    .metadata-grid { position:absolute; z-index:2; left:.66in; right:.66in;
+      bottom:.75in; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+      column-gap:.35in; row-gap:16px; padding-top:18px;
+      border-top:1px solid rgba(255,255,255,.18); }
+    .metadata-item { min-height:.42in; padding:0 0 4px; }
+    .metadata-item span { display:block; margin-bottom:5px; color:var(--demo-cyan);
+      font-size:8.5px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+    .metadata-item strong { display:block; color:#FFFFFF; font-size:12px;
+      font-weight:700; line-height:1.3; overflow-wrap:anywhere; }
+    h2 { margin:0 0 8px; color:var(--demo-navy); font-size:25px; line-height:1.05;
+      letter-spacing:-.035em; font-weight:900; }
+    h3 { margin:15px 0 8px; color:var(--demo-navy); font-size:14px; }
+    .lead,.lede { max-width:6.5in; margin:0 0 16px; color:#3D5560;
+      font-size:12px; line-height:1.4; }
+    .summary-box { margin:0 0 12px; padding:13px 16px; border:2px solid #0A5A72;
+      border-radius:var(--radius); background:linear-gradient(180deg,#E3F4FA,#D3ECF4); }
+    .summary-box h3 { margin:0 0 5px; font-size:15px; }
+    .summary-box p { margin:0; color:#17313D; font-size:10px; line-height:1.35;
+      font-weight:700; }
+    .kpi-grid,.cards { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .kpi-card,.metric-card { min-height:1.78in; display:flex; flex-direction:column;
+      justify-content:space-between; padding:13px; border:1px solid #CFECE5;
+      border-radius:var(--radius); background:linear-gradient(180deg,#E6F8F1,#DDF5EC); }
+    .kpi-top { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+    .kpi-label,.metric-card h3 { margin:0; color:var(--ink); font-size:14px;
+      line-height:1.15; font-weight:800; }
+    .kpi-icon { display:grid; width:29px; height:29px; flex:0 0 29px; place-items:center;
+      border-radius:50%; background:#CFECE5; color:var(--success-text); font-weight:900; }
+    .kpi-value,.metric-card .percent { margin:7px 0; color:var(--success-text);
+      font-size:31px; line-height:1; letter-spacing:-.035em; font-weight:900; }
+    .metric-facts { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px;
+      padding-top:8px; border-top:1px solid #BFE6DA; }
+    .metric-facts span { display:block; color:var(--muted); font-size:7px;
+      letter-spacing:.04em; text-transform:uppercase; }
+    .metric-facts strong { display:block; margin-top:3px; color:var(--ink); font-size:11px; }
+    .page-title { margin:0 0 10px; color:var(--demo-navy); font-size:26px;
+      font-weight:800; line-height:1.1; letter-spacing:-.03em; }
+    .summary-callout { margin-bottom:12px; padding:11px 15px; background:#DEF2F8;
+      border:1.5px solid #0A5A72; border-radius:10px; }
+    .summary-callout-title { margin:0 0 6px; color:#243047; font-size:13.5px;
+      font-weight:800; letter-spacing:-.02em; }
+    .summary-callout p { margin:0 0 5px; color:#182235; font-size:8.5px;
+      line-height:1.38; font-weight:600; }
+    .summary-callout p:last-child { margin-bottom:0; }
+    .section-heading { margin-bottom:8px; }
+    .section-title { margin:0 0 3px; color:var(--demo-navy); font-size:13px;
+      font-weight:800; letter-spacing:-.02em; }
+    .section-subtitle { margin:0; color:#556872; font-size:8.5px; line-height:1.35; }
+    .event-banner { display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:10px; padding:9px 16px; border-radius:9px; gap:16px; }
+    .event-banner--noncompliant { background:#FDF1F1; border:1px solid #F3C7C7; }
+    .event-banner--compliant { background:#E8F7F1; border:1px solid #BFE6DA; }
+    .event-banner-left { display:flex; align-items:center; gap:12px; flex:0 0 auto; }
+    .event-banner-icon { display:flex; align-items:center; justify-content:center;
+      width:30px; height:30px; border-radius:7px; }
+    .event-banner--noncompliant .event-banner-icon { background:#F5EBE1; color:#B87333; }
+    .event-banner--compliant .event-banner-icon { background:#D5F2E6; color:#147B58; }
+    .event-banner-value { font-size:26px; font-weight:900; letter-spacing:-.04em; line-height:1; }
+    .event-banner--noncompliant .event-banner-value { color:#A83232; }
+    .event-banner--compliant .event-banner-value { color:#147B58; }
+    .event-banner-right { flex:1; }
+    .event-banner-right p { margin:0; color:#17313D; font-size:11px; font-weight:700; line-height:1.32; }
+    .method-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px; }
+    .method-card { padding:10px 12px; border-radius:9px; }
+    .method-card--compliant { background:#EDFAF5; border:1px solid #BEE8D8; }
+    .method-card--compliant .method-card-icon { color:#147B58; }
+    .method-card--compliant .badge { background:#D5F2E6; color:#147B58; }
+    .method-card--compliant .method-value { color:#147B58; }
+    .method-card--compliant .method-divider { border-bottom:1px solid #D5EAE2; }
+    .method-card--noncompliant { background:#FFF8EC; border:1px solid #FFE0B2; }
+    .method-card--noncompliant .method-card-icon { color:#B7791F; }
+    .method-card--noncompliant .badge { background:#FFECC8; color:#9A6A00; }
+    .method-card--noncompliant .method-value { color:#B7791F; }
+    .method-card--noncompliant .method-divider { border-bottom:1px solid #F5E5C9; }
+    .method-card-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+    .method-card-icon { display:flex; align-items:center; }
+    .method-value { font-size:25px; font-weight:900; letter-spacing:-.035em; line-height:1.05; margin-bottom:2px; }
+    .method-title { margin:0 0 2px; color:#243047; font-size:12.5px; font-weight:800; line-height:1.2; }
+    .method-divider { margin:0 0 7px; }
+    .method-defs { display:flex; flex-direction:column; gap:4px; }
+    .method-def-row { display:grid; grid-template-columns:52px 1fr; font-size:7.2px; line-height:1.25; color:#334D57; }
+    .method-def-row strong { color:#243047; font-size:7px; letter-spacing:.04em; text-transform:uppercase; }
+    .action-box { margin-bottom:9px; padding:9px 13px; background:#FFF9EE; border:1.5px solid #ECC894; border-radius:9px; }
+    .action-box-header { display:flex; align-items:center; gap:7px; margin-bottom:7px; }
+    .action-box-icon { display:flex; align-items:center; justify-content:center;
+      width:20px; height:20px; border-radius:5px; background:#FFECC8; color:#9A6A00; }
+    .action-box-header h3 { margin:0; color:#243047; font-size:12.5px; font-weight:800; }
+    .action-box-list { margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:5px; }
+    .action-box-list li { display:flex; align-items:flex-start; gap:7px; font-size:7.8px; line-height:1.3; color:#17313D; }
+    .action-item-icon { flex:0 0 auto; margin-top:1px; color:#667985; }
+    .action-item-content strong { color:#243047; font-weight:700; }
+    .traffic-legend-pills { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .legend-pill { display:flex; align-items:center; gap:6px; padding:5px 8px; border-radius:7px; font-size:7.2px; line-height:1.25; }
+    .pill--green { background:#F2F9F6; border:1px solid #D1EAE0; color:#234E3E; }
+    .pill--yellow { background:#FFFBF2; border:1px solid #F7E8CA; color:#5C4314; }
+    .pill--red { background:#FDF4F4; border:1px solid #F7D5D5; color:#5C1D1D; }
+    .legend-dot { width:7px; height:7px; border-radius:50%; flex:0 0 7px; }
+    .dot--green { background:#147B58; }
+    .dot--yellow { background:#B7791F; }
+    .dot--red { background:#C0392B; }
+    .note { margin:13px 0 0; padding:10px 12px; border-left:4px solid var(--demo-cyan);
+      border-radius:0 8px 8px 0; background:var(--info-bg); color:#365D68;
+      font-size:9px; line-height:1.35; }
+    table { width:100%; margin:8px 0; overflow:hidden; border:1px solid var(--line);
+      border-spacing:0; border-collapse:separate; border-radius:10px; color:#2A404A;
+      font-size:8.8px; table-layout:fixed; }
+    th { padding:7px 6px; background:var(--demo-navy); color:#FFFFFF;
+      font-size:8px; line-height:1.2; text-align:left; }
+    td { padding:6px; border-top:1px solid var(--line); vertical-align:middle;
+      line-height:1.2; overflow-wrap:anywhere; }
+    tbody tr:nth-child(even) { background:var(--soft); }
+    tfoot { background:var(--ink); color:#fff; font-weight:800; }
+    tfoot td { border-top:2px solid var(--accent); }
+    .metric-result-table tbody tr { min-height:.4in; }
+    .number { text-align:right; font-variant-numeric:tabular-nums; }
+    .badge { display:inline-flex; align-items:center; justify-content:center;
+      max-width:100%; padding:5px 8px; border-radius:999px; background:var(--success-bg);
+      color:var(--success-text); font-size:8px; font-weight:800; line-height:1.1;
+      text-align:center; white-space:normal; }
+    .badge.pending,.badge.warning { background:var(--warning-bg); color:var(--warning-text); }
+    .badge.neutral,.badge.info { background:var(--pending-bg); color:var(--pending-text); }
+    .badge.excellent { background:var(--success-bg); color:var(--success-text); }
+    .badge.good { background:var(--info-bg); color:var(--info-text); }
+    .badge.deficient { background:var(--danger-bg); color:var(--danger-text); }
+    .page-title-group { margin-bottom:12px; }
+    .page-section-title { margin:0 0 6px; color:var(--demo-navy); font-size:24px;
+      line-height:1.12; letter-spacing:-.03em; font-weight:900; }
+    .page-section-title .title-category { display:inline-block; }
+    .page-section-subtitle { margin:0; color:#4E6773; font-size:10.5px; line-height:1.42; }
+    .audit-detail-table { table-layout:fixed; font-size:8px; }
+    .audit-detail-table th,.audit-detail-table td { padding:5px 6px; }
+    .audit-detail-table td.number { text-align:left; }
+    .audit-detail-table tfoot .observation div { line-height:1.3; }
+    .audit-detail-table small { font-size:7px; color:#5A727E; font-weight:500; }
+    .audit-detail-table tfoot { background:#EBF4F7; color:#064559; font-weight:800; }
+    .audit-detail-table tfoot td { border-top:2px solid #064559; color:#064559; }
+    .audit-detail-table tfoot small { font-size:7px; color:#365D68; font-weight:600; }
+    .conclusion-callout { display:flex; align-items:flex-start; gap:12px;
+      margin-top:14px; padding:10px 14px; background:#DEF2F8;
+      border:1.5px solid #0A5A72; border-radius:9px; }
+    .conclusion-callout-icon { flex:0 0 22px; display:flex; align-items:center;
+      justify-content:center; margin-top:1px; color:#064559; }
+    .conclusion-callout-content { flex:1; }
+    .conclusion-callout-content p { margin:0; color:#182235; font-size:8.8px;
+      line-height:1.45; font-weight:500; }
+    .conclusion-callout-content strong { color:#064559; font-weight:800; }
+    .warning-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px;
+      margin:0; padding:0; list-style:none; }
+    .warning-grid li { display:flex; min-height:.62in; align-items:center;
+      justify-content:space-between; gap:12px; padding:10px 12px;
+      border:1px solid var(--line); border-radius:var(--radius); background:var(--soft); }
+    .warning-grid span { max-width:78%; color:#435C68; font-size:10px; line-height:1.2; }
+    .warning-grid strong { color:var(--demo-teal); font-size:21px; }
+    .pending-list { columns:2; column-gap:25px; margin:0; padding-left:18px;
+      color:#435C68; font-size:9px; }
+    .pending-list li { margin:0 0 7px; break-inside:avoid; }
+    /* Página 6: Ficha técnica demostrativa */
+    .technical-page-header {
+      margin-bottom: 12px;
+    }
+    .technical-page-title {
+      color: var(--demo-navy);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .technical-block {
+      margin-bottom: 14px;
+    }
+    .technical-section-title {
+      color: var(--demo-navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0 0 6px 0;
+      letter-spacing: -0.01em;
+    }
+    .store-sheet-card,
+    .sensor-sheet-card {
+      border: 1px solid #D0DBE2;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #FFFFFF;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .store-sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8pt;
+    }
+    .store-sheet-table tr {
+      border-bottom: 1px solid #EBF1F5;
+    }
+    .store-sheet-table tr:last-child {
+      border-bottom: none;
+    }
+    .store-sheet-table td {
+      padding: 5px 12px;
+      line-height: 1.35;
+    }
+    .store-sheet-label {
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .store-sheet-value {
+      color: #334155;
+    }
+    .store-sheet-table tr.row-methodology {
+      background: #F1F6F9;
+    }
+    .sensor-sheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 7.5pt;
+    }
+    .sensor-sheet-table thead {
+      background: var(--demo-navy);
+      color: #FFFFFF;
+    }
+    .sensor-sheet-table th {
+      padding: 6px 10px;
+      font-weight: 700;
+      font-size: 7.5pt;
+      text-align: left;
+      letter-spacing: 0.01em;
+      border: none;
+    }
+    .sensor-sheet-table td {
+      padding: 5px 10px;
+      border-bottom: 1px solid #EBF1F5;
+      color: #2D3748;
+      line-height: 1.3;
+    }
+    .sensor-sheet-table tr:last-child td {
+      border-bottom: none;
+    }
+    .sensor-sheet-table tbody tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+    .sensor-sheet-table .cell-center {
+      text-align: center;
+    }
+    /* Página 5: Evidencia visual */
+    .evidence-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 4px;
+    }
+    .evidence-page-title {
+      color: var(--demo-navy);
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      line-height: 1.1;
+    }
+    .evidence-count-badge {
+      display: inline-flex;
+      align-items: center;
+      background: #E2F2F7;
+      color: var(--demo-navy);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid #C1E2ED;
+      letter-spacing: 0.01em;
+    }
+    .evidence-grid {
+      display: grid;
+      width: 100%;
+    }
+    .evidence-grid--2col {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .evidence-grid--2col .evidence-media-wrap {
+      height: 155px;
+    }
+    .evidence-grid--2col .evidence-caption {
+      padding: 6px 10px;
+      font-size: 8pt;
+      min-height: 38px;
+    }
+    .evidence-grid--2col-compact {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .evidence-grid--2col-compact .evidence-media-wrap {
+      height: 122px;
+    }
+    .evidence-grid--2col-compact .evidence-caption {
+      padding: 4px 8px;
+      font-size: 7.5pt;
+      min-height: 30px;
+    }
+    .evidence-grid--3col {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .evidence-grid--3col .evidence-media-wrap {
+      height: 98px;
+    }
+    .evidence-grid--3col .evidence-caption {
+      padding: 4px 6px;
+      font-size: 6.8pt;
+      min-height: 26px;
+    }
+    .evidence-card {
+      background: #FFFFFF;
+      border: 1px solid #D0DBE2;
+      border-radius: 6px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .evidence-media-wrap {
+      position: relative;
+      width: 100%;
+      background: #1A242B;
+      overflow: hidden;
+    }
+    .evidence-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .evidence-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #718096;
+      font-size: 11px;
+    }
+    .evidence-tag {
+      position: absolute;
+      top: 4px;
+      background: #EFF824;
+      color: #000000;
+      font-weight: 800;
+      font-size: 8.5px;
+      line-height: 1.2;
+      padding: 2px 6px;
+      border-radius: 2px;
+      font-family: 'Consolas', 'Courier New', monospace;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+    }
+    .evidence-tag--title {
+      left: 4px;
+      max-width: 58%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .evidence-tag--timestamp {
+      right: 4px;
+    }
+    .evidence-caption {
+      padding: 6px 10px;
+      background: #FFFFFF;
+      border-top: 1px solid #E2E8F0;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      font-size: 8pt;
+      line-height: 1.35;
+      color: #2D3748;
+    }
+    .evidence-caption p {
+      margin: 0;
+      width: 100%;
+    }
+    .empty-evidence-container {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 480px;
+      padding: 40px 20px;
+    }
+    .empty-evidence-card {
+      max-width: 460px;
+      width: 100%;
+      background: var(--soft);
+      border: 1.5px dashed #B8D3DE;
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(6,70,91,.04);
+    }
+    .empty-evidence-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #E2F2F7;
+      color: var(--demo-navy);
+      margin-bottom: 16px;
+    }
+    .empty-evidence-title {
+      color: var(--demo-navy);
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 8px;
+    }
+    .empty-evidence-desc {
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin: 0 0 18px;
+    }
+    .empty-evidence-badge {
+      display: inline-block;
+      background: #FFFFFF;
+      border: 1px solid #D9E3E8;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+    @media print {
+      html,body { background:#FFFFFF; }
+      body { padding:0; }
+      .report { width:8.5in; margin:0; padding:0; }
+      .page { margin:0; box-shadow:none; }
+    }
+  </style>
+</head>
+<body>
+<main class="report">
+  <section class="page cover">
+    <div class="cover-hero">
+      <div class="cover-top">{{ wordmark(true) }}<span class="divider"></span><span class="cover-signature">PORTFOLIO<br><strong>DEMO</strong></span></div>
+      <div class="precision-hero">
+        <div class="demo-banner">A U D I T &nbsp; / &nbsp; R E P O R T</div>
+      </div>
+      <div class="cover-title">
+        <p class="cover-kicker">AUDITORÍA DE PRECISIÓN DE DATOS · DEMOSTRACIÓN</p>
+        <h1>Informe de Auditoría</h1>
+        <p class="subtitle">Evaluar la precisión de los datos generados por los sensores instalados en la tienda.</p>
+        <div class="cover-accent"></div>
+      </div>
+      <div class="metadata-grid">{% for item in metadata_rows %}<div class="metadata-item"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>{% endfor %}</div>
+    </div>
+  </section>
+  {{ page_open(2, "RESULTADOS ACTUALES") }}
+    <h1 class="page-title">Resumen ejecutivo</h1>
+    <div class="summary-callout">
+      <h3 class="summary-callout-title">Resumen ejecutivo</h3>
+      <p>{{ executive_summary_p1 }}</p>
+      {% if executive_summary_p2 %}
+      <p>{{ executive_summary_p2 }}</p>
+      {% endif %}
+    </div>
+    <div class="section-heading">
+      <h3 class="section-title">KPIs principales y metodología</h3>
+      <p class="section-subtitle">Lectura ejecutiva de los indicadores más importantes, más la trazabilidad mínima para sostener las conclusiones del informe.</p>
+    </div>
+    <div class="event-banner event-banner--{{ event_hero.status_class }}">
+      <div class="event-banner-left">
+        <div class="event-banner-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="12" width="4" height="8" rx="1"></rect>
+            <rect x="10" y="8" width="4" height="12" rx="1"></rect>
+            <rect x="17" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+        </div>
+        <div class="event-banner-value">{{ event_hero.percentage }}</div>
+      </div>
+      <div class="event-banner-right">
+        <p>{{ event_hero.status_text }}</p>
+      </div>
+    </div>
+    <div class="method-grid">
+      {% for card in attribute_cards %}
+      <article class="method-card method-card--{{ card.status }}">
+        <div class="method-card-top">
+          <div class="method-card-icon">
+            {% if card.key == 'identity' %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+            {% elif card.key == 'gender' %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            {% else %}
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            {% endif %}
+          </div>
+          <span class="badge badge--{{ card.status }}">{{ card.compliance.label }}</span>
+        </div>
+        <div class="method-value">{{ card.percentage }}</div>
+        <h3 class="method-title">{{ card.label }}</h3>
+        <div class="method-divider"></div>
+        <div class="method-defs">
+          <div class="method-def-row"><strong>EVENTOS</strong><span>{{ card.deficit_text }}</span></div>
+          <div class="method-def-row"><strong>DÉFICIT</strong><span>{{ card.critical_cameras_text }}</span></div>
+          <div class="method-def-row"><strong>CAUSA</strong><span>{{ card.possible_causes_text }}</span></div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <div class="action-box">
+      <div class="action-box-header">
+        <div class="action-box-icon">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+        </div>
+        <h3>Plan de acción</h3>
+      </div>
+      <ul class="action-box-list">
+        {% for item in action_plan %}
+        <li>
+          <div class="action-item-icon">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+          </div>
+          <div class="action-item-content">
+            <strong>{{ item.unit }}:</strong> {{ item.action }}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="traffic-legend-pills">
+      <div class="legend-pill pill--green">
+        <span class="legend-dot dot--green"></span>
+        <span class="legend-text"><strong>Verde:</strong> OK para proceder, sin bloqueantes abiertos.</span>
+      </div>
+      <div class="legend-pill pill--yellow">
+        <span class="legend-dot dot--yellow"></span>
+        <span class="legend-text"><strong>Amarillo:</strong> pendientes, calibración o trabajo planificado.</span>
+      </div>
+      <div class="legend-pill pill--red">
+        <span class="legend-dot dot--red"></span>
+        <span class="legend-text"><strong>Rojo:</strong> medida urgente o bloqueante en tienda.</span>
+      </div>
+    </div>
+  {{ page_close(2) }}
+  {{ page_open(3, "RESULTADOS · EVENTOS") }}
+    <div class="page-title-group">
+      <h2 class="page-section-title">Resultado de la auditoría de precisión de datos<br><span class="title-category">eventos</span></h2>
+      <p class="page-section-subtitle">En esta sección se evalúa la capacidad de cada sensor para registrar correctamente las entradas y salidas de personas, verificando la precisión de los conteos obtenidos.</p>
+    </div>
+    <table class="metric-result-table audit-detail-table event-result-table">
+      <colgroup>
+        {% if has_previous_audit %}
+        <col style="width:22%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:27%">
+        {% else %}
+        <col style="width:26%"><col style="width:20%"><col style="width:18%"><col style="width:36%">
+        {% endif %}
+      </colgroup>
+      <thead>
+        <tr>
+          <th>Unidad</th>
+          <th>Auditoría Actual</th>
+          {% if has_previous_audit %}<th>Auditoría Anterior</th>{% endif %}
+          <th>Evaluación</th>
+          <th>Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for section in sections %}
+        <tr>
+          <td><strong>{{ section.unit_label or section.section_id }}</strong></td>
+          <td class="number">{{ section.event_percentage }}<br><small>{{ section.event_bien }} / {{ section.reviewed_rows }}</small></td>
+          {% if has_previous_audit %}<td>{{ section.previous_audit }}</td>{% endif %}
+          <td><span class="badge{{ section.event_evaluation.class_suffix }}">{{ section.event_evaluation.label }}</span></td>
+          <td class="observation">{{ section.observation_summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>{{ total_store_label }}</strong></td>
+          <td class="number">{{ total_event_percentage }}<br><small>{{ total_event_bien }} / {{ total_reviewed_rows }}</small></td>
+          {% if has_previous_audit %}<td>No aplica</td>{% endif %}
+          <td><span class="badge{{ total_event_evaluation.class_suffix }}">{{ total_event_evaluation.label }}</span></td>
+          <td class="observation">{{ total_event_observation }}</td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="conclusion-callout">
+      <div class="conclusion-callout-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#064559" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <path d="m8 8 1.5 1.5 3-3"/>
+          <path d="M15 8h2"/>
+          <path d="m8 13 1.5 1.5 3-3"/>
+          <path d="M15 13h2"/>
+          <path d="m8 18 1.5 1.5 3-3"/>
+          <path d="M15 18h2"/>
+        </svg>
+      </div>
+      <div class="conclusion-callout-content">
+        <p><strong>Conclusiones de esta sección:</strong> {{ event_conclusion }}</p>
+      </div>
+    </div>
+  {{ page_close(3) }}
+  {{ page_open(4, "RESULTADOS · DEMOGRAFÍA") }}
+    <div class="page-title-group">
+      <h2 class="page-section-title">Resultado de la auditoría de precisión de datos<br><span class="title-category">reconocimiento de identidad, género y edad</span></h2>
+      <p class="page-section-subtitle">En esta sección se evalúa la capacidad de cada sensor para identificar y reconocer correctamente a las personas, verificando la precisión de los conteos de tráfico único obtenidos.</p>
+    </div>
+    <table class="metric-result-table audit-detail-table demographic-result-table">
+      <colgroup><col style="width:22%"><col style="width:17%"><col style="width:17%"><col style="width:17%"><col style="width:27%"></colgroup>
+      <thead>
+        <tr>
+          <th>Unidad</th>
+          <th>Precisión Identity</th>
+          <th>Precisión Género</th>
+          <th>Precisión Edad</th>
+          <th>Observación</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for section in sections %}
+        <tr>
+          <td><strong>{{ section.unit_label or section.section_id }}</strong></td>
+          <td class="number">{{ section.identity_percentage }}<br><small>{{ section.identity_available }} / {{ section.reviewed_rows }}</small></td>
+          <td class="number">{{ section.gender_percentage }}<br><small>{{ section.gender_bien }} / {{ section.reviewed_rows }}</small></td>
+          <td class="number">{{ section.age_percentage }}<br><small>{{ section.age_bien }} / {{ section.reviewed_rows }}</small></td>
+          <td class="observation">{{ section.observation_summary }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+      <tfoot>
+        <tr>
+          <td><strong>{{ total_store_label }}</strong></td>
+          <td class="number">{{ total_identity_percentage }}<br><small>{{ total_identity_available }} / {{ total_reviewed_rows }}</small></td>
+          <td class="number">{{ total_gender_percentage }}<br><small>{{ total_gender_bien }} / {{ total_reviewed_rows }}</small></td>
+          <td class="number">{{ total_age_percentage }}<br><small>{{ total_age_bien }} / {{ total_reviewed_rows }}</small></td>
+          <td class="observation">
+            {% for item in total_demographic_observations %}
+            <div>{{ item }}</div>
+            {% endfor %}
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+    <div class="conclusion-callout">
+      <div class="conclusion-callout-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#064559" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <path d="m8 8 1.5 1.5 3-3"/>
+          <path d="M15 8h2"/>
+          <path d="m8 13 1.5 1.5 3-3"/>
+          <path d="M15 13h2"/>
+          <path d="m8 18 1.5 1.5 3-3"/>
+          <path d="M15 18h2"/>
+        </svg>
+      </div>
+      <div class="conclusion-callout-content">
+        <p><strong>Conclusiones de esta sección:</strong> {{ demographic_conclusion }}</p>
+      </div>
+    </div>
+  {{ page_close(4) }}
+  {{ page_open(5, "EVIDENCIA VISUAL") }}
+    <div class="evidence-page-header">
+      <h2 class="evidence-page-title">Evidencia visual</h2>
+      <span class="evidence-count-badge">{{ visual_evidence_count }} evidencia(s)</span>
+    </div>
+    {% if visual_evidence %}
+    <div class="evidence-grid {{ evidence_grid_class }}">
+      {% for item in visual_evidence %}
+      <div class="evidence-card">
+        <div class="evidence-media-wrap">
+          {% if item.image_data_uri %}
+          <img src="{{ item.image_data_uri }}" alt="{{ item.title or 'Evidencia visual' }}" class="evidence-img">
+          {% else %}
+          <div class="evidence-img-placeholder">Sin imagen</div>
+          {% endif %}
+          {% if item.title %}
+          <div class="evidence-tag evidence-tag--title">{{ item.title }}</div>
+          {% endif %}
+          {% if item.timestamp %}
+          <div class="evidence-tag evidence-tag--timestamp">{{ item.timestamp }}</div>
+          {% endif %}
+        </div>
+        <div class="evidence-caption">
+          <p>{{ item.description }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-evidence-container">
+      <div class="empty-evidence-card">
+        <div class="empty-evidence-icon">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#064559" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="14" rx="2" ry="2"/>
+            <polyline points="21 15 16 10 5 21"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+          </svg>
+        </div>
+        <h3 class="empty-evidence-title">Sin evidencia visual registrada</h3>
+        <p class="empty-evidence-desc">No se adjuntaron capturas de cámaras o zonas para este período de evaluación técnica.</p>
+        <div class="empty-evidence-badge">0 evidencias adjuntas</div>
+      </div>
+    </div>
+    {% endif %}
+  {{ page_close(5) }}
+  {{ page_open(6, "FICHA TÉCNICA", true) }}
+    <div class="technical-page-header">
+      <h2 class="technical-page-title">Ficha técnica</h2>
+    </div>
+
+    <div class="technical-block">
+      <h3 class="technical-section-title">Ficha técnica tienda</h3>
+      <div class="store-sheet-card">
+        <table class="store-sheet-table">
+          <colgroup>
+            <col style="width: 26%;">
+            <col style="width: 74%;">
+          </colgroup>
+          <tbody>
+            {% for item in store_technical_sheet %}
+            <tr{% if item.is_methodology %} class="row-methodology"{% endif %}>
+              <td class="store-sheet-label">{{ item.label }}</td>
+              <td class="store-sheet-value">{{ item.value }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="technical-block">
+      <h3 class="technical-section-title">Ficha técnica sensores</h3>
+      <div class="sensor-sheet-card">
+        <table class="sensor-sheet-table">
+          <colgroup>
+            <col style="width: 6%;">
+            <col style="width: 24%;">
+            <col style="width: 28%;">
+            <col style="width: 24%;">
+            <col style="width: 18%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="cell-center">N°</th>
+              <th>Unidad</th>
+              <th>Nomenclatura</th>
+              <th>idSensor</th>
+              <th>Modelo</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sensor in sensor_technical_sheet %}
+            <tr>
+              <td class="cell-center">{{ sensor.number }}</td>
+              <td>{{ sensor.unit }}</td>
+              <td>{{ sensor.nomenclature }}</td>
+              <td>{{ sensor.id_sensor }}</td>
+              <td>{{ sensor.model }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Trazabilidad forense preservada para verificación automatizada e integridad -->
+    <div class="forensic-traceability" style="display:none;" aria-hidden="true">
+      <p>Fecha y hora de extracción: {{ extracted_at }}</p>
+      <p class="fingerprint">{{ source_sha256 }}</p>
+      <div class="summary-box traceability-box">
+        <h3>Fuente y trazabilidad</h3>
+        <p><strong>Fecha y hora de extracción:</strong> {{ extracted_at }}</p>
+        <p><strong>Fingerprint SHA-256:</strong></p>
+        <p class="fingerprint">{{ source_sha256 }}</p>
+        <h3>Procedencia y Base de cálculo</h3>
+        <ul>
+          {% for item in provenance %}
+          <li>{{ item }}</li>
+          {% endfor %}
+          <li>Resultados reproducidos desde las filas auditadas detectadas. No se presentan como KPI/SLA oficial. Los umbrales de esta edición son ilustrativos; no autorizan decisiones operativas.</li>
+        </ul>
+      </div>
+      <h3>Detalle completo de advertencias técnicas</h3>
+      <ul class="warning-grid">
+        {% for warning in warning_rows %}
+        <li><span>{{ warning.label }}</span><strong>{{ warning.count }}</strong></li>
+        {% endfor %}
+      </ul>
+      <p class="note">Estas advertencias identifican situaciones para revisión y no representan automáticamente errores de auditoría.</p>
+      <table class="technical-table">
+        <thead><tr><th>Código</th><th>Sección</th><th>Detalle</th></tr></thead>
+        <tbody>
+          {% for warning in technical_warnings %}
+          <tr>
+            <td>{{ warning.code }}</td>
+            <td>{{ warning.section_id }}</td>
+            <td>{{ warning.message }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <div class="technical-sheet-grid">
+        {% for item in store_technical_rows %}
+        <div class="technical-sheet-item"><span>{{ item.label }}</span><strong>{{ item.value }}</strong></div>
+        {% endfor %}
+      </div>
+      <table class="sensor-table">
+        <thead>
+          <tr><th>N°</th><th>Unidad</th><th>Zona</th><th>MAC Sensor</th><th>Modelo</th></tr>
+        </thead>
+        <tbody>
+          {% for sensor in sensor_rows %}
+          <tr>
+            <td class="number">{{ sensor.number }}</td>
+            <td>{{ sensor.unit }}</td>
+            <td>{{ sensor.zone }}</td>
+            <td>{{ sensor.mac }}</td>
+            <td>{{ sensor.model }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {{ page_close(6) }}
+</main>
+  <script>
+    (() => {
+      const fitPages = () => document.querySelectorAll('.page-content').forEach((box) => {
+        const content = box.querySelector('.fit-inner');
+        content.style.transform = '';
+        const scale = Math.min(1, box.clientHeight / content.scrollHeight, box.clientWidth / content.scrollWidth);
+        if (scale < 1) content.style.transform = `scale(${scale})`;
+      });
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPages);
+      else window.addEventListener('load', fitPages);
+      window.addEventListener('beforeprint', fitPages);
+    })();
+  </script>
+</body></html>

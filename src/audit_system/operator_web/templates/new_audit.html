@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nueva auditoría</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/operator.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      {% include '_navigation.html' %}
+      <header class="page-header">
+        <p class="eyebrow">Operator Experience</p>
+        <h1>Nueva auditoría</h1>
+        <p>Genera un informe desde un workbook cuya revisión humana ya terminó.</p>
+      </header>
+
+      {% if active %}
+        <section class="status" aria-labelledby="active-title">
+          <h2 id="active-title">Generación activa en este servidor</h2>
+          <a class="button" href="{{ url_for('generation_status', token=active.token) }}">Volver a la generación</a>
+        </section>
+      {% endif %}
+
+      {% if errors %}
+        <section class="status status-error" aria-labelledby="form-errors" role="alert">
+          <h2 id="form-errors">Revisa los datos antes de generar</h2>
+          <ul>
+            {% for field, message in errors.items() %}
+              <li>{% if error_targets.get(field) %}<a href="#{{ error_targets[field] }}">{{ message }}</a>{% else %}{{ message }}{% endif %}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      <form method="post" action="{{ url_for('create_audit') }}" enctype="multipart/form-data" class="audit-form">
+        <section class="form-section" aria-labelledby="workbook-title">
+          <h2 id="workbook-title">1. Workbook</h2>
+          <div id="workbook-drop-zone" class="drop-zone">
+            <label for="workbook">Workbook de auditoría (.xlsx) *</label>
+            <input id="workbook" name="workbook" type="file" accept=".xlsx" required
+              {% if errors.get('workbook') %}aria-invalid="true" aria-describedby="workbook-error"{% if first_error == 'workbook' %} autofocus{% endif %}{% endif %}>
+            <p id="workbook-selection" role="status" aria-live="polite">Selecciona o arrastra un solo archivo.</p>
+          </div>
+          {% if errors.get('workbook') %}<p class="field-error" id="workbook-error">{{ errors.workbook }}</p>{% endif %}
+        </section>
+
+        <section class="form-section" aria-labelledby="evidence-upload-title">
+          <h2 id="evidence-upload-title">Evidencia visual (opcional)</h2>
+          <p class="help-text">Adjunta capturas de cámaras o zonas y las observaciones técnicas que aparecerán en la Página 5 («Evidencia visual»). Si no se adjuntan capturas, el informe presentará el estado «Sin evidencia visual».</p>
+          <div id="evidence-container" class="evidence-upload-list">
+            <!-- Filas dinámicas -->
+          </div>
+          <button id="add-evidence-row" type="button" class="button button-secondary">+ Agregar captura de evidencia</button>
+        </section>
+
+        <section class="form-section" aria-labelledby="identity-title">
+          <h2 id="identity-title">2. Identificación</h2>
+          <label for="store">Tienda *</label>
+          <input id="store" name="store" value="{{ values.get('store', '') }}" required
+            {% if errors.get('store') %}aria-invalid="true" aria-describedby="store-error"{% if first_error == 'store' %} autofocus{% endif %}{% endif %}>
+          {% if errors.get('store') %}<p class="field-error" id="store-error">{{ errors.store }}</p>{% endif %}
+
+          <label for="assignment-date">Fecha de asignación *</label>
+          <input id="assignment-date" name="assignment_date" type="date" value="{{ values.get('assignment_date', '') }}" required
+            {% if errors.get('assignment_date') %}aria-invalid="true" aria-describedby="assignment-date-error"{% if first_error == 'assignment_date' %} autofocus{% endif %}{% endif %}>
+          {% if errors.get('assignment_date') %}<p class="field-error" id="assignment-date-error">{{ errors.assignment_date }}</p>{% endif %}
+          <label class="check"><input id="assignment-date-confirmed" name="assignment_date_confirmed" type="checkbox" value="yes" {% if values.get('assignment_date_confirmed') %}checked{% endif %}{% if errors.get('assignment_date_confirmed') %} aria-invalid="true" aria-describedby="assignment-date-confirmed-error"{% if first_error == 'assignment_date_confirmed' %} autofocus{% endif %}{% endif %}> Confirmo la fecha de asignación declarada.</label>
+          {% if errors.get('assignment_date_confirmed') %}<p class="field-error" id="assignment-date-confirmed-error">{{ errors.assignment_date_confirmed }}</p>{% endif %}
+
+          <p><strong>Producto / servicio:</strong> People counting demo</p>
+          <label for="client">Cliente (opcional)</label>
+          <input id="client" name="client" value="{{ values.get('client', '') }}">
+        </section>
+
+        <section class="form-section" aria-labelledby="responsibility-title">
+          <h2 id="responsibility-title">3. Responsabilidades</h2>
+          <label for="responsible-auditor">Auditor responsable *</label>
+          <input id="responsible-auditor" name="responsible_auditor" value="{{ values.get('responsible_auditor', '') }}" required{% if errors.get('responsible_auditor') %} aria-invalid="true" aria-describedby="responsible-auditor-error"{% if first_error == 'responsible_auditor' %} autofocus{% endif %}{% endif %}>
+          {% if errors.get('responsible_auditor') %}<p class="field-error" id="responsible-auditor-error">{{ errors.responsible_auditor }}</p>{% endif %}
+          <label for="prepared-by">Elaborado por *</label>
+          <input id="prepared-by" name="prepared_by" value="{{ values.get('prepared_by', '') }}" required{% if errors.get('prepared_by') %} aria-invalid="true" aria-describedby="prepared-by-error"{% if first_error == 'prepared_by' %} autofocus{% endif %}{% endif %}>
+          {% if errors.get('prepared_by') %}<p class="field-error" id="prepared-by-error">{{ errors.prepared_by }}</p>{% endif %}
+          <button id="same-person" type="button" class="button button-tertiary">Misma persona que el auditor</button>
+          <p id="form-announcement" class="visually-hidden" aria-live="polite"></p>
+        </section>
+
+        <section class="form-section optional-context" aria-labelledby="context-title">
+          <h2 id="context-title">4. Contexto opcional</h2>
+          <div class="field-grid">
+            <label>Fecha de eventos <input name="event_date" type="date" value="{{ values.get('event_date', '') }}"></label>
+            <label>Hora inicial <input name="event_start_time" type="time" value="{{ values.get('event_start_time', '') }}"></label>
+            <label>Hora final <input name="event_end_time" type="time" value="{{ values.get('event_end_time', '') }}"></label>
+            <label>Zona horaria <input name="event_timezone" value="{{ values.get('event_timezone', '') }}"></label>
+          </div>
+          <label for="reason">Motivo de la auditoría</label>
+          <textarea id="reason" name="reason">{{ values.get('reason', '') }}</textarea>
+          <label for="declared-scope">Alcance informado / declarado</label>
+          <textarea id="declared-scope" name="declared_scope">{{ values.get('declared_scope', '') }}</textarea>
+          <label for="task-reference">Referencia de tarea</label>
+          <input id="task-reference" name="task_reference" value="{{ values.get('task_reference', '') }}">
+          <label for="executive-summary">Resumen ejecutivo (opcional — si se omite, se generará automáticamente según métricas)</label>
+          <textarea id="executive-summary" name="executive_summary" rows="4">{{ values.get('executive_summary', '') }}</textarea>
+        </section>
+
+        <section class="form-section report-handoff" aria-labelledby="report-title">
+          <h2 id="report-title">5. Reporte y confirmación</h2>
+          <fieldset id="requested-variant"{% if errors.get('requested_variant') %} aria-describedby="requested-variant-error"{% endif %}>
+            <legend>Tipo de reporte *</legend>
+            <label><input type="radio" name="requested_variant" value="executive" {% if values.get('requested_variant', 'executive') == 'executive' %}checked{% endif %}> Ejecutivo</label>
+            <label><input type="radio" name="requested_variant" value="technical" {% if values.get('requested_variant') == 'technical' %}checked{% endif %}> Técnico</label>
+          </fieldset>
+          {% if errors.get('requested_variant') %}<p class="field-error" id="requested-variant-error">{{ errors.requested_variant }}</p>{% endif %}
+          <div class="readiness-handoff">
+            <h3>Declaración de preparación para informe</h3>
+            <label class="check"><input id="reporting-readiness" name="reporting_readiness_declared" type="checkbox" value="yes" required {% if values.get('reporting_readiness_declared') %}checked{% endif %}{% if errors.get('reporting_readiness_declared') %} aria-invalid="true" aria-describedby="reporting-readiness-error"{% if first_error == 'reporting_readiness_declared' %} autofocus{% endif %}{% endif %}> Confirmo que la revisión humana asignada está terminada y este workbook está listo para generar el informe.</label>
+            <p class="help-text">Esta declaración no representa aprobación, cumplimiento ni Corroboración.</p>
+            {% if errors.get('reporting_readiness_declared') %}<p class="field-error" id="reporting-readiness-error">{{ errors.reporting_readiness_declared }}</p>{% endif %}
+          </div>
+          <button class="button button-primary" type="submit">Generar informe</button>
+        </section>
+      </form>
+    </main>
+    <script>
+      const input = document.getElementById("workbook");
+      const zone = document.getElementById("workbook-drop-zone");
+      const selection = document.getElementById("workbook-selection");
+      function showSelection() {
+        const file = input.files[0];
+        if (file && !file.name.toLowerCase().endsWith(".xlsx")) {
+          input.value = "";
+          selection.textContent = "Selecciona un workbook de auditoría en formato .xlsx.";
+          return;
+        }
+        selection.textContent = file ? `${file.name} · ${file.size} bytes` : "Selecciona o arrastra un solo archivo.";
+      }
+      input.addEventListener("change", showSelection);
+      zone.addEventListener("dragover", (event) => event.preventDefault());
+      zone.addEventListener("drop", (event) => {
+        event.preventDefault();
+        if (event.dataTransfer.files.length !== 1) {
+          input.value = "";
+          selection.textContent = "Selecciona un solo workbook.";
+          return;
+        }
+        input.files = event.dataTransfer.files;
+        showSelection();
+      });
+      document.getElementById("same-person").addEventListener("click", () => {
+        document.getElementById("prepared-by").value = document.getElementById("responsible-auditor").value;
+        document.getElementById("form-announcement").textContent = "Elaborado por fue actualizado con el valor de Auditor responsable.";
+      });
+
+      const evidenceContainer = document.getElementById("evidence-container");
+      const addEvidenceBtn = document.getElementById("add-evidence-row");
+      let evidenceCounter = 0;
+
+      function createEvidenceRow() {
+        evidenceCounter++;
+        const item = document.createElement("div");
+        item.className = "evidence-upload-item";
+        item.id = `evidence-row-${evidenceCounter}`;
+        item.innerHTML = `
+          <div class="evidence-upload-header">
+            <h3>Captura #${evidenceCounter}</h3>
+            <button type="button" class="button button-tertiary remove-evidence-btn" style="padding:0.25rem 0.5rem;font-size:0.8rem;">Eliminar</button>
+          </div>
+          <label>Imagen de cámara / sensor (JPG, PNG)
+            <input type="file" name="evidence_images" accept="image/*">
+          </label>
+          <div class="evidence-fields-grid">
+            <label>Cámara / Zona (badge izquierdo)
+              <input type="text" name="evidence_titles" placeholder="ej. DEMO-SENSOR-A-ZONE-01">
+            </label>
+            <label>Marca temporal (badge derecho opcional)
+              <input type="text" name="evidence_timestamps" placeholder="ej. 2026-08-18 16:00:38">
+            </label>
+          </div>
+          <label>Observación técnica / diagnóstico
+            <textarea name="evidence_descriptions" rows="2" placeholder="Detalle técnico de la cámara o situación observada..."></textarea>
+          </label>
+        `;
+        item.querySelector(".remove-evidence-btn").addEventListener("click", () => {
+          item.remove();
+        });
+        evidenceContainer.appendChild(item);
+      }
+
+      addEvidenceBtn.addEventListener("click", () => {
+        createEvidenceRow();
+      });
+    </script>
+  </body>
+</html>

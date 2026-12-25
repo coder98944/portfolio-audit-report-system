@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Confirmar reprocesamiento</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/operator.css') }}">
+  </head>
+  <body>
+    <main class="page page-narrow">
+      {% include '_navigation.html' %}
+      <header class="page-header">
+        <p class="eyebrow">Reprocesamiento</p>
+        <h1>Confirmar nueva ejecución</h1>
+      </header>
+
+      <section class="confirmation-panel" aria-labelledby="confirmation-title">
+        <h2 id="confirmation-title">Se creará una nueva ejecución</h2>
+        <p>Se utilizarán únicamente los insumos preservados autorizados de la ejecución original y se conservará la misma variante.</p>
+        <p>No se editarán el workbook, la metadata ni la variante. La ejecución original permanecerá sin cambios. No es una reanudación, edición ni sobrescritura.</p>
+        <p><strong>Execution ID padre:</strong> <code>{{ detail.execution_id }}</code></p>
+        {% if error %}<p class="field-error" role="alert">{{ error }}</p>{% endif %}
+        <form method="post" action="{{ url_for('retry_execution', execution_token=execution_token) }}">
+          <div class="actions">
+            <a class="button button-tertiary" href="{{ url_for('execution_detail', execution_token=execution_token) }}">Cancelar</a>
+            <button class="button button-primary" type="submit" name="retry_confirmed" value="yes">Reprocesar</button>
+          </div>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,14 @@
+services:
+  operator:
+    build: .
+    container_name: audit-report-operator
+    ports:
+      - "127.0.0.1:8765:8765"
+    volumes:
+      - ./artifacts:/app/artifacts
+      - ./data/input:/app/data/input:ro
+    environment:
+      AUDIT_REPORT_OPERATOR_HOST: "0.0.0.0"
+      AUDIT_REPORT_OPERATOR_PORT: "8765"
+      AUDIT_REPORT_AUDIT_STORAGE_ROOT: /app/artifacts
+    restart: unless-stopped

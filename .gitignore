@@ -1,0 +1,63 @@
+# Entornos Python
+.venv/
+venv/
+
+# Caché y archivos Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Variables y credenciales
+.env
+.env.*
+!.env.example
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+# Logs y temporales
+*.log
+*.tmp
+*.bak
+~$*
+temp/
+tmp/
+
+# Datos reales de auditoría
+data/input/*
+data/output/*
+reports/*
+
+# Videos e imágenes operativas
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# Planillas operativas
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+
+# Mantener directorios vacíos
+!data/input/.gitkeep
+!data/output/.gitkeep
+!reports/.gitkeep
+
+# Permitir muestras explícitamente anonimizadas
+!data/samples/
+!data/samples/**
+
+# Artefactos generados localmente
+/artifacts/

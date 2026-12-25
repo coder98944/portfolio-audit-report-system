@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Historial</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/operator.css') }}">
+  </head>
+  <body>
+    <main class="page page-wide">
+      {% include '_navigation.html' %}
+      <header class="page-header">
+        <p class="eyebrow">Operator Experience</p>
+        <h1>Historial</h1>
+        <p>Consulta ejecuciones anteriores sin alterar su evidencia durable.</p>
+      </header>
+
+      {% if active %}
+        <section class="status active-generation-banner" aria-labelledby="active-title">
+          <h2 id="active-title">Hay una generación en curso</h2>
+          <a class="button button-primary" href="{{ url_for('generation_status', token=active.token) }}">Volver a la generación</a>
+        </section>
+      {% endif %}
+
+      <section aria-labelledby="filters-title">
+        <h2 id="filters-title">Buscar y filtrar</h2>
+        <form method="get" action="{{ url_for('execution_history') }}" class="history-filters">
+          <div class="field">
+            <label for="history-store">Tienda</label>
+            <input id="history-store" name="store" value="{{ filters.store }}">
+          </div>
+          <div class="field">
+            <label for="history-outcome">Estado histórico</label>
+            <select id="history-outcome" name="outcome">
+              <option value="">Todos</option>
+              <option value="success"{% if filters.outcome == 'success' %} selected{% endif %}>Generación completada</option>
+              <option value="captured_failure"{% if filters.outcome == 'captured_failure' %} selected{% endif %}>Error de procesamiento capturado</option>
+              <option value="without_outcome"{% if filters.outcome == 'without_outcome' %} selected{% endif %}>Sin desenlace final registrado</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="history-variant">Tipo de reporte</label>
+            <select id="history-variant" name="variant">
+              <option value="">Todos</option>
+              <option value="executive"{% if filters.variant == 'executive' %} selected{% endif %}>Ejecutivo</option>
+              <option value="technical"{% if filters.variant == 'technical' %} selected{% endif %}>Técnico</option>
+            </select>
+          </div>
+          <input type="hidden" name="limit" value="{{ filters.limit }}">
+          <button class="button button-primary" type="submit">Aplicar filtros</button>
+        </form>
+      </section>
+
+      <section aria-labelledby="history-results-title">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Biblioteca operacional</p>
+            <h2 id="history-results-title">Ejecuciones</h2>
+          </div>
+          {% if history_page.total_items %}<p>{{ history_page.total_items }} resultados</p>{% endif %}
+        </div>
+        {% if rows %}
+          <div class="history-list">
+            {% for row in rows %}
+              <article class="history-entry history-row">
+                <div class="history-primary">
+                  <h3>{{ row.item.store or 'Sin tienda declarada' }}</h3>
+                  <p><strong>Fecha de asignación:</strong> {{ row.item.assignment_date.isoformat() if row.item.assignment_date else 'Sin fecha de asignación declarada' }}</p>
+                </div>
+                <dl class="history-status">
+                  <div><dt>Tipo de reporte</dt><dd>{{ row.variant_label }}</dd></div>
+                  <div><dt>Estado histórico</dt><dd>{{ row.outcome_label }}</dd></div>
+                </dl>
+                <div class="history-secondary">
+                  <p><strong>Generado el:</strong> {{ row.item.created_at.isoformat() }}</p>
+                  <p><strong>Execution ID:</strong> <code>{{ row.item.execution_id }}</code></p>
+                  {% if row.item.retry_of_execution_id %}
+                    <p><strong>Reprocesamiento de:</strong> <code>{{ row.item.retry_of_execution_id }}</code></p>
+                  {% endif %}
+                </div>
+                <a class="button button-secondary history-action" href="{{ url_for('execution_detail', execution_token=row.execution_token) }}">Ver ejecución</a>
+              </article>
+            {% endfor %}
+          </div>
+        {% elif has_filters %}
+          <div class="empty-state">
+            <h3>No hay resultados para los filtros aplicados</h3>
+            <p>No hay ejecuciones que coincidan con esta consulta.</p>
+            <a class="button button-tertiary" href="{{ url_for('execution_history') }}">Limpiar filtros</a>
+          </div>
+        {% elif corrupt_entries %}
+          <div class="empty-state">
+            <h3>No hay ejecuciones verificables en el historial</h3>
+            <p>Las incidencias detectadas se muestran por separado para revisión técnica.</p>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <h3>Todavía no hay ejecuciones en el historial</h3>
+            <p>Las ejecuciones aparecerán aquí después de iniciar una generación.</p>
+            <a class="button button-primary" href="{{ url_for('new_audit') }}">Crear nueva auditoría</a>
+          </div>
+        {% endif %}
+      </section>
+
+      {% if corrupt_entries %}
+        <section class="status status-error" aria-labelledby="corrupt-history-title">
+          <h2 id="corrupt-history-title">Ejecuciones que requieren revisión técnica</h2>
+          <p>Estas incidencias son independientes de los filtros y no cuentan como resultados.</p>
+          {% for entry in corrupt_entries %}
+            <article class="corrupt-history-entry">
+              <h3>Ejecución no disponible — requiere revisión técnica</h3>
+              {% if entry.execution_id %}<p><strong>Execution ID:</strong> <code>{{ entry.execution_id }}</code></p>{% endif %}
+            </article>
+          {% endfor %}
+        </section>
+      {% endif %}
+
+      <nav class="pagination" aria-label="Paginación del historial">
+        {% if previous_url %}<a class="button button-secondary" href="{{ previous_url }}">Página anterior</a>{% endif %}
+        <span>Página {{ history_page.page }}{% if history_page.total_pages %} de {{ history_page.total_pages }}{% endif %}</span>
+        {% if next_url %}<a class="button button-secondary" href="{{ next_url }}">Página siguiente</a>{% endif %}
+      </nav>
+    </main>
+  </body>
+</html>

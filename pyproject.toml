@@ -1,0 +1,43 @@
+[project]
+name = "audit-report-system"
+version = "0.1.0"
+description = "Sistema reproducible para auditorías de datos generados por cámaras."
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.141.1",
+    "jinja2>=3.1.6",
+    "openpyxl>=3.1",
+    "pandas>=2.3",
+    "pydantic>=2.13",
+    "python-multipart>=0.0.32",
+    "uvicorn>=0.35",
+]
+
+[dependency-groups]
+dev = [
+    "httpx2>=2.12.0",
+    "pytest>=9.1",
+    "ruff>=0.16",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",
+    "F",
+    "I",
+    "B",
+    "UP",
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"

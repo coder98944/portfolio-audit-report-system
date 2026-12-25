@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Detalle de ejecución</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/operator.css') }}">
+  </head>
+  <body>
+    <main class="page page-wide">
+      {% include '_navigation.html' %}
+      <header class="page-header detail-header">
+        <p class="eyebrow">Detalle de ejecución</p>
+        {% if detail.request_context %}
+          <h1>{{ detail.request_context.store }}</h1>
+          <div class="identity-summary">
+            <span>{{ detail.request_context.product_service }}</span>
+            <span>Fecha de asignación: {{ detail.request_context.assignment_date.isoformat() }}</span>
+            <span>{{ variant_label }}</span>
+          </div>
+        {% else %}
+          <h1>Ejecución histórica</h1>
+          <p>Sin tienda declarada · {{ variant_label }}</p>
+        {% endif %}
+        <p class="technical-reference"><strong>Execution ID:</strong> <code>{{ detail.execution_id }}</code></p>
+      </header>
+
+      <div class="detail-layout">
+        <div class="detail-main">
+          <section class="status {% if detail.outcome and detail.outcome.value == 'captured_failure' %}status-error{% endif %}" aria-labelledby="historical-outcome-title">
+            <p class="section-kicker">Estado histórico</p>
+            <h2 id="historical-outcome-title">{{ outcome_label }}</h2>
+            <p>Este estado registra qué ocurrió al terminar la ejecución y no depende de la disponibilidad actual del reporte.</p>
+          </section>
+
+          {% if detail.failure %}
+            <section class="status status-error" aria-labelledby="failure-title">
+              <h2 id="failure-title">{{ failure_title }}</h2>
+              <p>{{ detail.failure.safe_message }}</p>
+              {% if can_start_new_generation %}
+                <p><a class="button button-primary" href="{{ url_for('new_audit') }}">Corregir archivo y generar nuevamente</a></p>
+              {% endif %}
+            </section>
+          {% endif %}
+
+          {% if detail.result %}
+            <section aria-labelledby="summary-title">
+              <p class="section-kicker">Lectura rápida</p>
+              <h2 id="summary-title">Resumen del resultado</h2>
+              <dl class="metrics">
+                <div><dt>Filas/eventos revisados</dt><dd>{{ detail.result.reviewed_rows }}</dd></div>
+                <div><dt>Precisión de evento</dt><dd>{{ detail.result.event_accuracy }}%</dd></div>
+                <div><dt>Precisión de género</dt><dd>{{ detail.result.gender_accuracy }}%</dd></div>
+                <div><dt>Precisión de edad</dt><dd>{{ detail.result.age_accuracy }}%</dd></div>
+                <div><dt>Advertencias técnicas</dt><dd>{{ detail.result.warning_count }}</dd></div>
+              </dl>
+            </section>
+
+            <details class="warning-disclosure">
+              <summary>{{ detail.result.warning_count }} advertencias técnicas observadas</summary>
+              {% if detail.result.warnings %}
+                <ol class="warning-list">
+                  {% for warning in detail.result.warnings %}
+                    <li>
+                      <strong>{{ warning.code }}</strong>
+                      {% if warning.section_id %} · {{ warning.section_id }}{% endif %}
+                      <p>{{ warning.message }}</p>
+                    </li>
+                  {% endfor %}
+                </ol>
+              {% else %}
+                <p>No se registraron advertencias técnicas.</p>
+              {% endif %}
+            </details>
+          {% endif %}
+
+          {% if detail.request_context %}
+            <section aria-labelledby="responsibilities-title">
+              <p class="section-kicker">Personas y etapa posterior</p>
+              <h2 id="responsibilities-title">Responsabilidades</h2>
+              <dl class="definition-grid">
+                <dt>Auditor responsable</dt><dd>{{ detail.request_context.responsible_auditor }}</dd>
+                <dt>Elaborado por</dt><dd>{{ detail.request_context.prepared_by }}</dd>
+                <dt>Revisado por</dt><dd>Pendiente</dd>
+              </dl>
+            </section>
+
+            {% if detail.request_context.client or detail.request_context.event_date or detail.request_context.event_start_time or detail.request_context.event_end_time or detail.request_context.event_timezone or detail.request_context.reason or detail.request_context.declared_scope %}
+              <section aria-labelledby="optional-context-title">
+                <p class="section-kicker">Información declarada</p>
+                <h2 id="optional-context-title">Contexto opcional</h2>
+                <dl class="definition-grid">
+                  {% if detail.request_context.client %}<dt>Cliente</dt><dd>{{ detail.request_context.client }}</dd>{% endif %}
+                  {% if detail.request_context.event_date %}<dt>Fecha de eventos declarada</dt><dd>{{ detail.request_context.event_date.isoformat() }}</dd>{% endif %}
+                  {% if detail.request_context.event_start_time %}<dt>Hora inicial declarada</dt><dd>{{ detail.request_context.event_start_time.isoformat() }}</dd>{% endif %}
+                  {% if detail.request_context.event_end_time %}<dt>Hora final declarada</dt><dd>{{ detail.request_context.event_end_time.isoformat() }}</dd>{% endif %}
+                  {% if detail.request_context.event_timezone %}<dt>Zona horaria declarada</dt><dd>{{ detail.request_context.event_timezone }}</dd>{% endif %}
+                  {% if detail.request_context.reason %}<dt>Motivo</dt><dd>{{ detail.request_context.reason }}</dd>{% endif %}
+                  {% if detail.request_context.declared_scope %}<dt>Alcance informado / declarado</dt><dd>{{ detail.request_context.declared_scope }}</dd>{% endif %}
+                </dl>
+              </section>
+            {% endif %}
+          {% endif %}
+
+          <section aria-labelledby="operational-trace-title">
+            <p class="section-kicker">Handoff y referencias</p>
+            <h2 id="operational-trace-title">Trazabilidad operacional</h2>
+            <dl class="definition-grid">
+              <dt>Generado el</dt><dd>{{ detail.created_at.isoformat() }}</dd>
+              {% if detail.retry_of_execution_id %}
+                <dt>Reprocesamiento de</dt><dd><code>{{ detail.retry_of_execution_id }}</code></dd>
+              {% endif %}
+              {% if detail.request_context %}
+                <dt>Declaración de preparación para informe</dt><dd>Registrada</dd>
+                {% if detail.request_context.task_reference %}
+                  <dt>Referencia de tarea</dt>
+                  <dd>
+                    {% if detail.request_context.task_url %}
+                      <a href="{{ detail.request_context.task_url }}" target="_blank" rel="noopener noreferrer">Abrir tarea</a>
+                    {% else %}
+                      {{ detail.request_context.task_reference }}
+                    {% endif %}
+                  </dd>
+                {% endif %}
+              {% endif %}
+            </dl>
+          </section>
+
+          {% if detail.request_context and detail.outcome and detail.outcome.value == 'success' %}
+            <section aria-labelledby="next-steps-title">
+              <h2 id="next-steps-title">Siguientes pasos manuales</h2>
+              <ul>
+                <li>Guardar o publicar el material en la carpeta correspondiente de Google Drive.</li>
+                <li>Relacionar el enlace con la tarea.</li>
+                <li>Mover la tarea a Corroboración cuando corresponda al proceso humano.</li>
+              </ul>
+              <p class="help-text">La aplicación no registra estas acciones como completadas.</p>
+            </section>
+          {% endif %}
+
+          <details class="technical-disclosure">
+            <summary>Detalles técnicos</summary>
+            <dl class="definition-grid">
+              <dt>Outcome histórico</dt>
+              <dd>{{ detail.outcome.value if detail.outcome else 'sin desenlace final registrado' }}</dd>
+              <dt>Última etapa intentada</dt>
+              <dd>{{ detail.last_attempted_stage or 'sin etapa registrada' }}</dd>
+              <dt>Checkpoints</dt>
+              <dd>{{ detail.checkpoints | join(', ') if detail.checkpoints else 'ninguno' }}</dd>
+              {% if detail.failure %}
+                <dt>Código de fallo</dt><dd>{{ detail.failure.category }}</dd>
+                <dt>Etapa del fallo</dt><dd>{{ detail.failure.stage }}</dd>
+              {% endif %}
+              {% if artifact_label %}
+                <dt>Estado actual del artefacto</dt><dd>{{ artifact_label }}</dd>
+              {% endif %}
+            </dl>
+          </details>
+        </div>
+
+        <aside class="detail-action-rail" aria-label="Acciones de la ejecución">
+          {% if artifact_label %}
+            <section class="status artifact-status" aria-labelledby="artifact-title">
+              <p class="section-kicker">Disponibilidad actual</p>
+              <h2 id="artifact-title">{{ artifact_label }}</h2>
+              {% if artifact_available %}
+                <div class="actions actions-stacked">
+                  <a class="button button-primary" href="{{ url_for('open_artifact', execution_token=execution_token) }}" target="_blank" rel="noopener">Abrir reporte</a>
+                  <a class="button button-secondary" href="{{ url_for('download_artifact', execution_token=execution_token) }}">Descargar HTML</a>
+                </div>
+              {% else %}
+                <p>La historia de generación se conserva, pero el reporte no puede abrirse actualmente.</p>
+              {% endif %}
+            </section>
+          {% endif %}
+
+          {% if retry_eligibility.retryable %}
+            <section aria-labelledby="retry-title">
+              <h2 id="retry-title">Reprocesamiento</h2>
+              <p>Esta ejecución puede reprocesarse usando únicamente sus datos históricos preservados.</p>
+              <a class="button button-primary" href="{{ url_for('retry_confirmation', execution_token=execution_token) }}">Reprocesar</a>
+            </section>
+          {% endif %}
+
+          <a class="button button-tertiary" href="{{ url_for('execution_history') }}">Volver al historial</a>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

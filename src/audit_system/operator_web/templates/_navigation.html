@@ -1,0 +1,4 @@
+<nav class="primary-navigation" aria-label="Navegación principal">
+  <a href="{{ url_for('new_audit') }}"{% if request.url.path.startswith('/audits') or request.url.path.startswith('/generations') %} aria-current="page"{% endif %}>Nueva auditoría</a>
+  <a href="{{ url_for('execution_history') }}"{% if request.url.path.startswith('/history') or request.url.path.startswith('/executions') %} aria-current="page"{% endif %}>Historial</a>
+</nav>

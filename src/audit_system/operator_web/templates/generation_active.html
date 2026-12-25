@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Generando reporte</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='/operator.css') }}">
+  </head>
+  <body>
+    <main class="page">
+      {% include '_navigation.html' %}
+      <section class="status generation-status" role="status" aria-live="polite" data-poll-url="{{ url_for('generation_poll', token=snapshot.token) }}">
+        <p class="activity" aria-hidden="true"><span class="activity-indicator"></span></p>
+        <h1>Generando reporte&hellip;</h1>
+        <p>La operación puede tardar unos momentos.</p>
+        <p><strong>Tiempo transcurrido:</strong> <span id="elapsed-seconds" aria-live="off">{{ elapsed_seconds }}</span> segundos</p>
+        {% if snapshot.execution_id %}
+          <p id="generation-execution"><strong>Execution ID:</strong> <code>{{ snapshot.execution_id }}</code></p>
+        {% else %}
+          <p id="generation-execution" hidden></p>
+        {% endif %}
+        <p>Cerrar o recargar esta pestaña no cancela la generación mientras la aplicación local siga activa.</p>
+        <p id="polling-message" class="help-text">El estado se actualizará automáticamente.</p>
+        <p><a class="button button-tertiary" href="{{ url_for('generation_status', token=snapshot.token) }}">Actualizar estado manualmente</a></p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const panel = document.querySelector("[data-poll-url]");
+        const elapsed = document.getElementById("elapsed-seconds");
+        const execution = document.getElementById("generation-execution");
+        const message = document.getElementById("polling-message");
+        const poll = async () => {
+          try {
+            const response = await fetch(panel.dataset.pollUrl, {cache: "no-store"});
+            if (!response.ok) throw new Error("poll unavailable");
+            const state = await response.json();
+            if (state.elapsed_seconds !== undefined) elapsed.textContent = state.elapsed_seconds;
+            if (state.execution_id) {
+              if (!execution.querySelector("code")) {
+                const label = document.createElement("strong");
+                label.textContent = "Execution " + "ID: ";
+                execution.append(label, document.createElement("code"));
+              }
+              execution.hidden = false;
+              execution.querySelector("code").textContent = state.execution_id;
+            }
+            if (state.redirect_url) {
+              window.location.assign(state.redirect_url);
+              return;
+            }
+            window.setTimeout(poll, 1000);
+          } catch (_error) {
+            message.textContent = "No se pudo actualizar automáticamente. Puedes actualizar el estado manualmente.";
+          }
+        };
+        window.setTimeout(poll, 1000);
+      })();
+    </script>
+  </body>
+</html>
